@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weaving Interaction</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./global-nav.css" />
+  </head>
+  <body class="home">
+    <main class="app">
+      <section class="manufacturing-hero" aria-labelledby="manufacturing-hero-title">
+        <div class="sku-line-toggle" aria-label="SKU line style">
+          <button class="sku-line-toggle__button is-active" type="button" data-sku-line-mode="curve">
+            Curve
+          </button>
+          <button class="sku-line-toggle__button" type="button" data-sku-line-mode="straight">
+            Straight
+          </button>
+          <button class="sku-line-toggle__button" type="button" data-sku-line-mode="ticker">
+            Ticker
+          </button>
+        </div>
+        <div class="manufacturing-hero__copy">
+          <div class="manufacturing-hero__rule" aria-hidden="true"></div>
+          <p class="manufacturing-hero__kicker">Automated</p>
+          <h1 id="manufacturing-hero-title">Apparel Manufacturing</h1>
+          <p class="manufacturing-hero__summary">
+            Bestselling brands use Framework to produce knitwear in weeks instead of months with faster development,
+            tighter replenishment, and less inventory risk.
+          </p>
+        </div>
+        <div class="manufacturing-hero__visual" aria-label="Animated SKU production flow">
+          <canvas id="sku-flow" aria-hidden="true"></canvas>
+          <div id="sku-ticker-labels" class="sku-ticker-labels" aria-hidden="true"></div>
+          <div id="sku-tooltip" class="sku-tooltip" hidden>
+            <span class="sku-tooltip__code"></span>
+            <strong class="sku-tooltip__name"></strong>
+            <span class="sku-tooltip__meta"></span>
+          </div>
+        </div>
+      </section>
+      <canvas id="scene" aria-label="Interactive weaving demo"></canvas>
+      <div class="tabs" role="tablist" aria-label="Weaving modes">
+        <button id="toggle-tabs" class="tabs-toggle" type="button" aria-expanded="true" aria-label="Minimize tabs">
+          &minus;
+        </button>
+        <button id="basic-tab" class="tab is-active" type="button" role="tab" aria-selected="true">
+          Basic Weave
+        </button>
+        <button id="text-tab" class="tab" type="button" role="tab" aria-selected="false">
+          Text Weave
+        </button>
+        <button id="fw-mark-tab" class="tab" type="button" role="tab" aria-selected="false">
+          FW Mark
+        </button>
+        <button id="strips-tab" class="tab" type="button" role="tab" aria-selected="false">
+          Knit Strips
+        </button>
+        <button id="strips-classic-tab" class="tab" type="button" role="tab" aria-selected="false">
+          Knit Classic
+        </button>
+        <button id="people-weave-tab" class="tab" type="button" role="tab" aria-selected="false">
+          People Weave
+        </button>
+        <button id="motif-tab" class="tab" type="button" role="tab" aria-selected="false">
+          Motif Maker
+        </button>
+        <button id="pattern-motion-tab" class="tab" type="button" role="tab" aria-selected="false">
+          Pattern Motion
+        </button>
+        <button id="decode-tab" class="tab" type="button" role="tab" aria-selected="false">
+          Decode Gate
+        </button>
+        <button id="device-tab" class="tab" type="button" role="tab" aria-selected="false">
+          Symbol Device
+        </button>
+        <button id="math-device-tab" class="tab" type="button" role="tab" aria-selected="false">
+          Math Device
+        </button>
+        <button id="untangle-tab" class="tab" type="button" role="tab" aria-selected="false">
+          Untangle
+        </button>
+        <button id="scanner-tab" class="tab" type="button" role="tab" aria-selected="false">
+          Pattern Lens
+        </button>
+        <button id="brand-tree-tab" class="tab" type="button" role="tab" aria-selected="false">
+          Brand Tree
+        </button>
+      </div>
+      <section id="pattern-lab" class="pattern-lab is-hidden" aria-label="Knit pattern recognition studio">
+        <div class="pattern-lab__intro">
+          <div>
+            <p class="eyebrow">Camera / object / pattern recognition</p>
+            <h1>Read a garment, flatten the knit logic, keep the wave.</h1>
+          </div>
+          <div>
+            <p class="pattern-lab__summary">
+              Hold a knit up to the camera or upload a detail shot. The texture is sampled into a structured
+              stitch grid and a flowing chart that keeps the undulation of the fabric.
+            </p>
+            <div class="pattern-lab__badges">
+              <span id="scanner-status" class="badge">Waiting for input</span>
+              <span class="badge badge--muted">Prototype vision pipeline</span>
+            </div>
+          </div>
+        </div>
+        <div class="pattern-lab__stage">
+          <div class="capture-card">
+            <div class="capture-card__header">
+              <div>
+                <p class="eyebrow">Input</p>
+                <h2>Garment reader</h2>
+              </div>
+              <div class="capture-card__actions">
+                <button id="start-camera" class="control-button control-button--light" type="button">
+                  Camera on
+                </button>
+                <button id="capture-frame" class="control-button" type="button">
+                  Freeze scan
+                </button>
+              </div>
+            </div>
+            <label class="file-picker" for="pattern-upload">
+              <span>Upload knit close-up</span>
+              <input id="pattern-upload" type="file" accept="image/*" />
+            </label>
+            <div class="capture-surface">
+              <video id="pattern-video" playsinline muted></video>
+              <canvas id="pattern-source"></canvas>
+              <div class="capture-hud">
+                <span class="capture-dot"></span>
+                <span>Live recognition</span>
+              </div>
+              <div class="capture-grid" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="chart-column">
+            <article class="chart-card">
+              <div class="chart-card__header">
+                <div>
+                  <p class="eyebrow">Chart A</p>
+                  <h2>Flat script / code map</h2>
+                </div>
+                <p class="chart-card__meta">Structured stitch matrix</p>
+              </div>
+              <canvas id="grid-chart" width="920" height="300" aria-label="Flat stitch chart"></canvas>
+            </article>
+            <article class="chart-card">
+              <div class="chart-card__header">
+                <div>
+                  <p class="eyebrow">Chart B</p>
+                  <h2>Undulating 2D pattern</h2>
+                </div>
+                <p class="chart-card__meta">Flow-preserving stitch field</p>
+              </div>
+              <canvas id="flow-chart" width="920" height="320" aria-label="Flowing stitch chart"></canvas>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="decode-lab" class="decode-lab is-hidden" aria-label="Live camera decode gate studio">
+        <div class="decode-lab__intro">
+          <div>
+            <p class="eyebrow">Live camera / split decode / symbol field</p>
+            <h1>Gate the original view against a symbolic knit decode.</h1>
+          </div>
+          <div>
+            <p class="pattern-lab__summary">
+              The live feed stays intact on the right side of the gate while the left side is translated into a
+              symbol pattern field using your SVG library. Best used on garments and repeating textures.
+            </p>
+            <div class="pattern-lab__badges">
+              <span id="decode-status" class="badge">Waiting for camera</span>
+              <span class="badge badge--muted">Texture decode exploration</span>
+            </div>
+          </div>
+        </div>
+        <button id="start-decode-camera" class="toggle-controls decode-toggle" type="button">
+          Camera on
+        </button>
+        <aside class="decode-panel" aria-label="Decode gate controls">
+          <article class="decode-controls-card">
+            <div class="chart-card__header">
+              <div>
+                <p class="eyebrow">Decode controls</p>
+                <h2>Symbol field</h2>
+              </div>
+              <p class="chart-card__meta">Live tuning</p>
+            </div>
+            <div class="decode-grid-settings">
+              <label>
+                <span>Icon density</span>
+                <input id="decode-density" type="range" min="24" max="180" step="1" value="96" />
+                <output id="decode-density-value" for="decode-density">96</output>
+              </label>
+              <label>
+                <span>Icon size</span>
+                <input id="decode-scale" type="range" min="0.35" max="1.4" step="0.01" value="0.68" />
+                <output id="decode-scale-value" for="decode-scale">0.68</output>
+              </label>
+              <label>
+                <span>Icon spacing</span>
+                <input id="decode-spacing" type="range" min="0.7" max="1.6" step="0.01" value="0.9" />
+                <output id="decode-spacing-value" for="decode-spacing">0.90</output>
+              </label>
+            </div>
+            <article class="decode-printer-card">
+              <div class="chart-card__header">
+                <div>
+                  <p class="eyebrow">Realtime printer</p>
+                  <h2>Flat chart feed</h2>
+                </div>
+                <p class="chart-card__meta">1 line / sec</p>
+              </div>
+              <canvas id="decode-printer" width="300" height="460" aria-label="Realtime pattern printer"></canvas>
+            </article>
+          </article>
+        </aside>
+        <div class="decode-lab__stage">
+          <video id="decode-video" playsinline muted></video>
+          <canvas id="decode-canvas" width="1400" height="900" aria-label="Decoded camera view"></canvas>
+        </div>
+      </section>
+      <section id="device-lab" class="device-lab is-hidden" aria-label="Uploaded video symbol device">
+        <div class="device-lab__intro">
+          <div>
+            <p class="eyebrow">Uploaded video / icon decode / processing device</p>
+            <h1>Feed a moving image into a symbolic color processor.</h1>
+          </div>
+          <div>
+            <p class="pattern-lab__summary">
+              Upload a video and it will be translated into a dense field of your SVG symbols, with sampled
+              color blocks and a woven-device feeling closer to a coded textile display.
+            </p>
+            <div class="pattern-lab__badges">
+              <span id="device-status" class="badge">Waiting for video</span>
+              <span class="badge badge--muted">Uploaded media processor</span>
+            </div>
+          </div>
+        </div>
+        <aside class="device-panel" aria-label="Symbol device controls">
+          <article class="device-controls-card">
+            <div class="chart-card__header">
+              <div>
+                <p class="eyebrow">Input</p>
+                <h2>Processing feed</h2>
+              </div>
+              <p class="chart-card__meta">Video upload</p>
+            </div>
+            <span id="device-panel-status" class="badge badge--muted">Waiting for video</span>
+            <label class="file-picker" for="device-video-upload">
+              <span>Upload video</span>
+              <input id="device-video-upload" type="file" accept="video/*" />
+            </label>
+            <div class="device-grid-settings">
+              <label>
+                <span>Device background</span>
+                <input id="device-bg-color" type="color" value="#2a0a19" />
+              </label>
+              <label>
+                <span>Block tint</span>
+                <input id="device-block-color" type="color" value="#f4a300" />
+              </label>
+              <label>
+                <span>Symbol tint</span>
+                <input id="device-symbol-color" type="color" value="#8fd3ff" />
+              </label>
+            </div>
+          </article>
+        </aside>
+        <div class="device-lab__stage">
+          <video id="device-video" playsinline muted loop></video>
+          <canvas id="device-canvas" width="1400" height="900" aria-label="Processed symbol video"></canvas>
+        </div>
+      </section>
+      <section id="math-device-lab" class="math-device-lab is-hidden" aria-label="Procedural symbol device">
+        <aside class="math-device-panel" aria-label="Math device controls">
+          <article class="math-device-controls-card">
+            <div class="chart-card__header">
+              <div>
+                <p class="eyebrow">Generator</p>
+                <h2>Procedural field</h2>
+              </div>
+              <p class="chart-card__meta">Math animation</p>
+            </div>
+            <span id="math-device-status" class="badge badge--muted">Procedural animation live</span>
+            <div class="device-grid-settings">
+              <label class="file-picker" for="math-device-white-upload">
+                <span>White tile</span>
+                <input id="math-device-white-upload" type="file" accept="image/*" />
+              </label>
+              <label class="file-picker" for="math-device-blue-upload">
+                <span>Blue tile</span>
+                <input id="math-device-blue-upload" type="file" accept="image/*" />
+              </label>
+              <label class="file-picker" for="math-device-yellow-upload">
+                <span>Yellow tile</span>
+                <input id="math-device-yellow-upload" type="file" accept="image/*" />
+              </label>
+              <label class="file-picker" for="math-device-x-upload">
+                <span>X tile</span>
+                <input id="math-device-x-upload" type="file" accept="image/*" />
+              </label>
+              <label>
+                <span>Background</span>
+                <input id="math-device-bg-color" type="color" value="#2b0614" />
+              </label>
+              <label>
+                <span>Light field</span>
+                <input id="math-device-light-color" type="color" value="#d7d8ea" />
+              </label>
+              <label>
+                <span>Warm field</span>
+                <input id="math-device-warm-color" type="color" value="#ffd400" />
+              </label>
+              <label>
+                <span>Cool field</span>
+                <input id="math-device-cool-color" type="color" value="#49b8ff" />
+              </label>
+              <label>
+                <span>Motion speed</span>
+                <input id="math-device-speed" type="range" min="0.2" max="2.4" step="0.05" value="0.9" />
+                <output id="math-device-speed-value" for="math-device-speed">0.90</output>
+              </label>
+            </div>
+          </article>
+        </aside>
+        <div class="math-device-lab__stage">
+          <canvas id="math-device-canvas" width="1400" height="900" aria-label="Procedural symbol field"></canvas>
+        </div>
+      </section>
+      <section id="motif-lab" class="motif-lab is-hidden" aria-label="Symmetrical knit motif pattern maker">
+        <div class="motif-lab__intro">
+          <div>
+            <p class="eyebrow">Symmetrical / repeatable / printable</p>
+            <h1>Draw sweater-chart motifs directly on the grid.</h1>
+          </div>
+          <div>
+            <p class="pattern-lab__summary">
+              Paint cells with the cursor, mirror across the centerline, and export a clean chart for printing
+              or sharing with your knitting workflow.
+            </p>
+            <div class="pattern-lab__badges">
+              <span id="motif-status" class="badge">Draw mode</span>
+              <span class="badge badge--muted">Pattern chart studio</span>
+            </div>
+          </div>
+        </div>
+        <button id="toggle-motif-panel" class="toggle-controls motif-toggle" type="button" aria-expanded="true">
+          Hide motif panel
+        </button>
+        <div class="motif-lab__stage">
+          <canvas id="motif-canvas" width="960" height="1400" aria-label="Motif chart drawing canvas"></canvas>
+          <aside class="motif-panel">
+            <article class="motif-controls-card">
+              <div class="chart-card__header">
+                <div>
+                  <p class="eyebrow">Tooling</p>
+                  <h2>Grid controls</h2>
+                </div>
+                <p class="chart-card__meta">Symmetry and export</p>
+              </div>
+              <div class="motif-toolbar">
+                <button id="motif-draw" class="control-button" type="button">Draw</button>
+                <button id="motif-erase" class="control-button control-button--light" type="button">Erase</button>
+                <button id="motif-clear" class="control-button control-button--light" type="button">Clear</button>
+              </div>
+              <div class="motif-grid-settings">
+                <label>
+                  <span>Columns</span>
+                  <input id="motif-cols" type="range" min="12" max="48" step="2" value="24" />
+                  <output id="motif-cols-value" for="motif-cols">24</output>
+                </label>
+                <label>
+                  <span>Rows</span>
+                  <input id="motif-rows" type="range" min="24" max="96" step="2" value="48" />
+                  <output id="motif-rows-value" for="motif-rows">48</output>
+                </label>
+                <label class="motif-check">
+                  <input id="motif-mirror-x" type="checkbox" checked />
+                  <span>Mirror left/right</span>
+                </label>
+                <label class="motif-check">
+                  <input id="motif-mirror-y" type="checkbox" />
+                  <span>Mirror top/bottom</span>
+                </label>
+              </div>
+              <div class="motif-toolbar">
+                <button id="motif-export" class="control-button" type="button">Export PNG</button>
+                <button id="motif-print" class="control-button control-button--light" type="button">Print chart</button>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </section>
+      <section id="brand-tree-lab" class="brand-tree-lab is-hidden" aria-label="Brand narrative tree">
+        <div class="brand-tree-lab__intro">
+          <div>
+            <p class="eyebrow">System map / taxonomy / narrative framing</p>
+            <h1>Turn the brand into a readable knit logic tree.</h1>
+          </div>
+          <div>
+            <p class="pattern-lab__summary">
+              Your sketch already behaves like a taxonomy. This view translates it into a navigable tree so we
+              can test story order, branch naming, and where product, operations, and interface language meet.
+            </p>
+            <div class="pattern-lab__badges">
+              <span id="brand-tree-count" class="badge">0 nodes mapped</span>
+              <span class="badge badge--muted">Story structure prototype</span>
+            </div>
+          </div>
+        </div>
+        <div class="brand-tree-lab__stage">
+          <article class="brand-tree-card brand-tree-card--graph">
+            <div class="chart-card__header">
+              <div>
+                <p class="eyebrow">Scroll morph</p>
+                <h2>Rigid branch to loose yarn</h2>
+              </div>
+              <p class="chart-card__meta">Scroll or drag the scrubber to release the branch</p>
+            </div>
+            <div class="brand-yarn-story">
+              <div class="brand-yarn-stage">
+                <svg
+                  id="brand-yarn-svg"
+                  class="brand-yarn-svg"
+                  viewBox="0 0 1200 780"
+                  aria-label="Knit method branch morphing into loose yarn"
+                ></svg>
+                <div class="brand-yarn-controls">
+                  <div class="brand-yarn-controls__copy">
+                    <p class="eyebrow">Morph state</p>
+                    <strong id="brand-yarn-phase">Rigid taxonomy</strong>
+                  </div>
+                  <input
+                    id="brand-yarn-progress"
+                    class="brand-yarn-slider"
+                    type="range"
+                    min="0"
+                    max="1000"
+                    step="1"
+                    value="0"
+                    aria-label="Yarn morph progress"
+                  />
+                </div>
+              </div>
+              <div id="brand-yarn-scroll" class="brand-yarn-scroll" aria-label="Yarn morph narrative">
+                <article class="brand-yarn-step">
+                  <p class="eyebrow">01 / Structure</p>
+                  <h3>It begins like a decision tree.</h3>
+                  <p>The branch is crisp, legible, and still under tension.</p>
+                </article>
+                <article class="brand-yarn-step">
+                  <p class="eyebrow">02 / Release</p>
+                  <h3>The shared stem starts to soften.</h3>
+                  <p>The connections stop behaving like lines and start behaving like material.</p>
+                </article>
+                <article class="brand-yarn-step">
+                  <p class="eyebrow">03 / Drop</p>
+                  <h3>Each connection gets its own weight.</h3>
+                  <p>Branches separate into strands with different drag, length, and sag.</p>
+                </article>
+                <article class="brand-yarn-step">
+                  <p class="eyebrow">04 / Yarn</p>
+                  <h3>The system becomes textile.</h3>
+                  <p>The final state feels less like interface wiring and more like loose knitted matter.</p>
+                </article>
+              </div>
+            </div>
+          </article>
+          <aside class="brand-tree-panel" aria-label="Selected branch details">
+            <article class="brand-tree-card brand-tree-card--detail">
+              <p id="brand-tree-kicker" class="eyebrow">Root branch</p>
+              <h2 id="brand-tree-title">Framework story map</h2>
+              <p id="brand-tree-summary" class="brand-tree-summary">
+                A first-pass translation of your diagram into a tree. Each branch can become a chapter in the
+                website story.
+              </p>
+              <div id="brand-tree-path" class="brand-tree-path" aria-label="Selected node path"></div>
+              <div class="brand-tree-meta">
+                <div class="brand-tree-meta__item">
+                  <span class="eyebrow">Children</span>
+                  <strong id="brand-tree-child-count">0</strong>
+                </div>
+                <div class="brand-tree-meta__item">
+                  <span class="eyebrow">Depth</span>
+                  <strong id="brand-tree-depth">0</strong>
+                </div>
+              </div>
+              <div class="brand-tree-next">
+                <p class="eyebrow">Next branches</p>
+                <div id="brand-tree-children" class="brand-tree-children"></div>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </section>
+      <button id="toggle-controls" class="toggle-controls" type="button" aria-expanded="true">
+        Hide controls
+      </button>
+      <form class="controls" aria-label="Weaving controls">
+        <label id="control-warp-count">
+          <span>White yarn count</span>
+          <input id="warp-count" type="range" min="3" max="100" value="22" />
+          <output id="warp-count-value" for="warp-count">22</output>
+        </label>
+        <label id="control-warp-width">
+          <span>White yarn thickness</span>
+          <input id="warp-width" type="range" min="0.1" max="36" step="0.1" value="1" />
+          <output id="warp-width-value" for="warp-width">1</output>
+        </label>
+        <label id="control-weft-width">
+          <span>Pink yarn thickness</span>
+          <input id="weft-width" type="range" min="0.1" max="32" step="0.1" value="4.2" />
+          <output id="weft-width-value" for="weft-width">4.2</output>
+        </label>
+        <label id="control-yarn-color" hidden>
+          <span>Yarn color</span>
+          <input id="yarn-color" type="color" value="#1e1d1c" />
+        </label>
+        <label id="control-warp-spacing">
+          <span>White yarn spacing</span>
+          <input id="warp-spacing" type="range" min="0" max="100" step="1" value="100" />
+          <output id="warp-spacing-value" for="warp-spacing">100</output>
+        </label>
+        <label id="control-untangle-length">
+          <span>Untangle pink length</span>
+          <input id="untangle-length" type="range" min="0" max="100" step="1" value="0" />
+          <output id="untangle-length-value" for="untangle-length">0</output>
+        </label>
+        <label id="control-strips-image" class="mode-control">
+          <span>Knit strips image</span>
+          <input id="strips-image-upload" type="file" accept="image/*" />
+        </label>
+        <label id="control-strips-text">
+          <span>White text PNG</span>
+          <input id="strips-text-upload" type="file" accept="image/png,image/webp,image/*" />
+        </label>
+        <label id="control-strip-density">
+          <span>Knit strips density</span>
+          <input id="strip-density" type="range" min="24" max="720" step="1" value="180" />
+          <output id="strip-density-value" for="strip-density">180</output>
+        </label>
+        <label id="control-strips-bg">
+          <span>Strips background</span>
+          <input id="strips-bg-color" type="color" value="#689f7e" />
+        </label>
+        <label id="control-people-back" class="mode-control" hidden>
+          <span>People back PNG</span>
+          <input id="people-back-upload" type="file" accept="image/png,image/webp,image/*" />
+        </label>
+        <label id="control-people-front" hidden>
+          <span>People front PNG</span>
+          <input id="people-front-upload" type="file" accept="image/png,image/webp,image/*" />
+        </label>
+        <button id="untangle-reset" class="control-button" type="button">
+          Recover untangle
+        </button>
+      </form>
+      <div id="people-recover-panel" class="people-recover-panel" hidden aria-label="People weave recovery controls">
+        <label class="people-recover-panel__control">
+          <span>Recover speed</span>
+          <input id="people-recover-length" type="range" min="0" max="100" step="1" value="0" />
+          <output id="people-recover-length-value" for="people-recover-length">0</output>
+        </label>
+        <button id="people-recover-button" class="control-button" type="button">
+          Recover yarn
+        </button>
+      </div>
+      <div id="hint" class="hint">Move the cursor to weave the pink yarn through the warp threads.</div>
+    </main>
+    <script src="./main.js"></script>
+    <script src="./hero.js"></script>
+    <script src="./global-nav.js"></script>
+  </body>
+</html>

@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yarn Drop Study</title>
+    <style>
+      @font-face {
+        font-family: "PP Neue Montreal";
+        src: url("file:///Users/valfromasimov/Library/CloudStorage/GoogleDrive-val@asimovcollective.com/My%20Drive/fonts/Neue%20Montreal/PPNeueMontreal-Regular.otf")
+          format("opentype");
+        font-weight: 400;
+        font-style: normal;
+      }
+
+      :root {
+        color-scheme: light;
+        --paper: #ffffff;
+        --ink: #000000;
+        --thread: rgba(45, 41, 9, 0.2);
+        --thread-shadow: rgba(116, 111, 66, 0.2);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--paper);
+        font-family: "PP Neue Montreal", "Helvetica Neue", Arial, sans-serif;
+      }
+
+      body {
+        min-height: 260vh;
+      }
+
+      .story {
+        position: relative;
+      }
+
+      .stage {
+        position: sticky;
+        top: 0;
+        height: 300vh;
+        overflow: visible;
+        background: var(--paper);
+      }
+
+      .frame {
+        position: absolute;
+        inset: 5vh 3.5vw;
+        height: 120vh;
+      }
+
+      svg {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .image-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .image-card {
+        position: absolute;
+        overflow: hidden;
+        background: #ffffff;
+        box-shadow: 0 10px 28px rgba(27, 25, 23, 0.06);
+        pointer-events: auto;
+        transform-origin: center center;
+        animation: image-idle-float 4.8s ease-in-out infinite;
+        animation-delay: var(--idle-delay, 0ms);
+      }
+
+      .image-card img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .image-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0));
+        pointer-events: none;
+      }
+
+      .image-card.is-entering {
+        animation: image-enter 860ms cubic-bezier(0.2, 0.9, 0.2, 1.08) both;
+        animation-delay: var(--enter-delay, 0ms);
+      }
+
+      .controls {
+        position: absolute;
+        right: 0;
+        top: 0;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        border: 1px solid rgba(27, 25, 23, 0.12);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.95);
+      }
+
+      .tabs {
+        display: inline-flex;
+        gap: 8px;
+        margin-right: 8px;
+      }
+
+      .tab {
+        border: 1px solid rgba(27, 25, 23, 0.14);
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        color: rgba(27, 25, 23, 0.72);
+        cursor: pointer;
+      }
+
+      .tab.is-active {
+        background: #1b1917;
+        color: #ffffff;
+      }
+
+      .controls label,
+      .controls output,
+      .controls button {
+        font-family: "PP Neue Montreal", "Helvetica Neue", Arial, sans-serif;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .controls label,
+      .controls output {
+        color: rgba(27, 25, 23, 0.72);
+      }
+
+      .controls input {
+        width: 180px;
+        accent-color: #1b1917;
+      }
+
+      .controls button {
+        border: 0;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #1b1917;
+        color: #ffffff;
+        cursor: pointer;
+      }
+
+      .image-card:hover {
+        animation: image-hover-float 2.4s ease-in-out infinite;
+        box-shadow: 0 18px 38px rgba(27, 25, 23, 0.1);
+      }
+
+      @keyframes image-idle-float {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+
+        50% {
+          transform: translateY(-4px) scale(1.006);
+        }
+      }
+
+      @keyframes image-enter {
+        0% {
+          opacity: 0;
+          transform: translateX(-48px) scale(0);
+        }
+
+        62% {
+          opacity: 1;
+          transform: translateX(0) scale(1.035);
+        }
+
+        100% {
+          opacity: 1;
+          transform: translateX(0) scale(1);
+        }
+      }
+
+      @keyframes image-hover-float {
+        0%,
+        100% {
+          transform: translateY(0) scale(1.008);
+        }
+
+        50% {
+          transform: translateY(-8px) scale(1.018);
+        }
+      }
+
+      .thread-shadow,
+      .thread-main {
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .thread-shadow {
+        stroke: var(--thread-shadow);
+      }
+
+      .thread-main {
+        stroke: var(--thread);
+      }
+
+      .node-label {
+        fill: var(--ink);
+        font-family: "PP Neue Montreal", "Helvetica Neue", Arial, sans-serif;
+        font-size: clamp(15px, 1vw, 19px);
+        letter-spacing: -0.01em;
+        text-align: center;
+        margin-bottom: 10px;
+      }
+
+      .node-label--ideas {
+        font-size: 64px;
+        line-height: -2;
+      }
+
+      .node-dot {
+        fill: rgba(0, 0, 0, 0.5);
+      }
+    </style>
+    <link rel="stylesheet" href="./global-nav.css" />
+  </head>
+  <body>
+    <main class="story">
+      <section class="stage" aria-label="Yarn drop study">
+        <div class="frame">
+          <div class="controls">
+            <div class="tabs" role="tablist" aria-label="Composition direction">
+              <button id="nodes-tab" class="tab is-active" type="button" role="tab" aria-selected="true">Nodes</button>
+              <button id="images-tab" class="tab" type="button" role="tab" aria-selected="false">Images</button>
+              <button id="ideas-tab" class="tab" type="button" role="tab" aria-selected="false">Ideas</button>
+            </div>
+            <label for="tension">Tension</label>
+            <input id="tension" type="range" min="0" max="1000" step="1" value="0" aria-label="Thread tension" />
+            <button id="toggle-tension" type="button">Set Loose</button>
+            <output id="tension-value" for="tension">0.00</output>
+          </div>
+          <svg id="yarn-back-stage" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid meet"></svg>
+          <div id="image-layer" class="image-layer" aria-hidden="true"></div>
+          <svg id="yarn-front-stage" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const backSvg = document.querySelector("#yarn-back-stage");
+      const frontSvg = document.querySelector("#yarn-front-stage");
+      const imageLayer = document.querySelector("#image-layer");
+      const tensionInput = document.querySelector("#tension");
+      const tensionValue = document.querySelector("#tension-value");
+      const toggleTensionButton = document.querySelector("#toggle-tension");
+      const nodesTab = document.querySelector("#nodes-tab");
+      const imagesTab = document.querySelector("#images-tab");
+      const ideasTab = document.querySelector("#ideas-tab");
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const WIDTH = 1440;
+      const HEIGHT = 960;
+      const STRAND_POINTS = 18;
+      const IDEAS_LEFT_SPEED = 20;
+      const IDEAS_RIGHT_SPEED = 20;
+      const IDEAS_LEFT_TEXT_X = 260;
+      const IDEAS_LEFT_ANCHOR_X = 520;
+      const IDEAS_RIGHT_TEXT_X = 1210;
+      const IDEAS_RIGHT_ANCHOR_X = 950;
+      const IDEAS_TOP_Y = 150;
+      const IDEAS_COLUMN_GAP = 56;
+      const nodeSceneNodes = [
+        { id: "root-knit", label: "Knit Method", x: 136, y: 116, align: "end", r: 3.3 },
+        { id: "root-join", label: "Join Type", x: 270, y: 888, align: "end", r: 3.3 },
+        { id: "join-seamless", label: "Seamless", x: 920, y: 100, align: "start", r: 2.5 },
+        { id: "join-linked", label: "Linked", x: 920, y: 430, align: "start", r: 2.5 },
+        { id: "join-standard", label: "Standard", x: 1200, y: 360, align: "start", r: 2.5 },
+        { id: "join-reinforced", label: "Reinforced", x: 1200, y: 390, align: "start", r: 2.5 },
+        { id: "join-invisible", label: "Invisible", x: 1200, y: 420, align: "start", r: 2.5 },
+        { id: "method-3d", label: "3D Whole-Garment", x: 1270, y: 710, align: "start", r: 2.2 },
+        { id: "method-flat", label: "Flat Panel + Link", x: 1270, y: 738, align: "start", r: 2.2 },
+        { id: "method-tubular", label: "Tubular Sleeve", x: 1270, y: 766, align: "start", r: 2.2 },
+        { id: "method-intarsia", label: "Intarsia Color Block", x: 1270, y: 794, align: "start", r: 2.2 },
+        { id: "method-jacquard", label: "Jacquard", x: 1270, y: 822, align: "start", r: 2.2 },
+        { id: "method-rib", label: "Rib Structure", x: 1270, y: 850, align: "start", r: 2.2 },
+        { id: "method-mesh", label: "Mesh / Open", x: 1270, y: 878, align: "start", r: 2.2 },
+        { id: "method-double", label: "Double-Face", x: 1270, y: 906, align: "start", r: 2.2 },
+      ];
+      const nodeSceneStrands = [
+        ["root-knit", "method-3d", 0.24],
+        ["root-knit", "method-flat", 0.2],
+        ["root-knit", "method-tubular", 0.22],
+        ["root-knit", "method-intarsia", 0.36],
+        ["root-knit", "method-jacquard", 0.28],
+        ["root-knit", "method-rib", 0.18],
+        ["root-knit", "method-mesh", 0.26],
+        ["root-knit", "method-double", 0.16],
+        ["root-join", "join-seamless", 0.1],
+        ["root-join", "join-linked", 0.08],
+        ["join-seamless", "join-standard", 0.12],
+        ["join-linked", "join-standard", 0.1],
+        ["join-linked", "join-reinforced", 0.08],
+        ["join-linked", "join-invisible", 0.14],
+      ];
+      const imageSceneNodes = [
+        { id: "image-root", label: "", x: 118, y: 548, align: "end", r: 0 },
+        { id: "image-1", label: "", x: 1380, y: 260, align: "start", r: 5 },
+        { id: "image-2", label: "", x: 1380, y: 350, align: "start", r: 5 },
+        { id: "image-3", label: "", x: 1380, y: 440, align: "start", r: 5 },
+        { id: "image-4", label: "", x: 1380, y: 530, align: "start", r: 5 },
+        { id: "image-5", label: "", x: 1380, y: 620, align: "start", r: 5 },
+        { id: "image-6", label: "", x: 1380, y: 710, align: "start", r: 5 },
+        { id: "image-7", label: "", x: 1380, y: 800, align: "start", r: 5 },
+        { id: "image-8", label: "", x: 1380, y: 890, align: "start", r: 5 },
+      ];
+      const imageSceneStrands = [
+        ["image-root", "image-1", 0.12],
+        ["image-root", "image-2", 0.1],
+        ["image-root", "image-3", 0.08],
+        ["image-root", "image-4", 0.06],
+        ["image-root", "image-5", 0.08],
+        ["image-root", "image-6", 0.1],
+        ["image-root", "image-7", 0.12],
+        ["image-root", "image-8", 0.14],
+      ];
+      const baseIdeasLeft = [
+        { key: "left-1", lines: ["Brand identifies", "trend or forecasts", "demand"], lineHeight: 60 },
+        { key: "left-2", lines: ["Designs finalized and", "tech packs created"], lineHeight: 74 },
+        { key: "left-3", lines: ["Factory sourcing and", "vendor negotiation"], lineHeight: 74 },
+        { key: "left-4", lines: ["Order placed", "30% deposit paid", "upfront"], lineHeight: 74 },
+        { key: "left-5", lines: ["Raw materials", "sourced by factory", "yarn spun and dyed", "in bulk"], lineHeight: 74 },
+      ];
+      const baseIdeasRight = [
+        { key: "right-1", lines: ["Delivery to regional", "warehouse"], lineHeight: 74 },
+        { key: "right-2", lines: ["Inventory logged and", "shelved"], lineHeight: 74 },
+        { key: "right-3", lines: ["Stock sits for weeks", "or months"], lineHeight: 74 },
+        { key: "right-4", lines: ["Customer places", "order"], lineHeight: 74 },
+        { key: "right-5", lines: ["Warehouse picks", "and packs"], lineHeight: 74 },
+        { key: "right-6", lines: ["Last-mile delivery to", "customer"], lineHeight: 74 },
+      ];
+      const baseIdeasConnections = [
+        ["left-1", "right-1", 0.08],
+        ["left-1", "right-2", 0.12],
+        ["left-2", "right-3", 0.16],
+        ["left-2", "right-4", 0.1],
+        ["left-3", "right-5", 0.14],
+        ["left-3", "right-4", 0.08],
+        ["left-4", "right-6", 0.18],
+        ["left-5", "right-4", 0.15],
+      ];
+      const IDEAS_REPEAT_COUNT = 3;
+      const ideasSceneNodes = Array.from({ length: IDEAS_REPEAT_COUNT }, (_, repeatIndex) => [
+        ...baseIdeasLeft.map((node) => ({
+          id: `${node.key}-${repeatIndex}`,
+          lines: node.lines,
+          x: IDEAS_LEFT_ANCHOR_X,
+          textX: IDEAS_LEFT_TEXT_X,
+          textAnchor: "middle",
+          y: 0,
+          align: "end",
+          r: 4.5,
+          direction: -1,
+          speed: IDEAS_LEFT_SPEED,
+          lineHeight: node.lineHeight,
+          labelClass: "node-label node-label--ideas",
+        })),
+        ...baseIdeasRight.map((node) => ({
+          id: `${node.key}-${repeatIndex}`,
+          lines: node.lines,
+          x: IDEAS_RIGHT_ANCHOR_X,
+          textX: IDEAS_RIGHT_TEXT_X,
+          textAnchor: "middle",
+          y: 0,
+          align: "start",
+          r: 4.5,
+          direction: 1,
+          speed: IDEAS_RIGHT_SPEED,
+          lineHeight: node.lineHeight,
+          labelClass: "node-label node-label--ideas",
+        })),
+      ]).flat();
+      const ideasSceneStrands = Array.from({ length: IDEAS_REPEAT_COUNT }, (_, repeatIndex) =>
+        baseIdeasConnections.map(([leftId, rightId, slackBias]) => [`${leftId}-${repeatIndex}`, `${rightId}-${repeatIndex}`, slackBias])
+      ).flat();
+      const imageCards = [
+        {
+          x: 420,
+          y: 452,
+          w: 88,
+          h: 118,
+          src: "file:///Users/valfromasimov/Library/CloudStorage/GoogleDrive-val@asimovcollective.com/My%20Drive/framework/minimalist_fashion_photography_GARMENT_fabric_and_garment_as__43414fda-1cd3-41bf-8820-2d2c4b2a5229_2%201.png",
+        },
+        {
+          x: 486,
+          y: 390,
+          w: 132,
+          h: 202,
+          src: "file:///Users/valfromasimov/Library/CloudStorage/GoogleDrive-val@asimovcollective.com/My%20Drive/framework/knitwear_brand_closeup_catalog_photos_back_of_bright_blue_nat_3a652dad-8df2-4bf0-8d31-dd482993c28f_0%201.png",
+        },
+        {
+          x: 556,
+          y: 330,
+          w: 188,
+          h: 254,
+          src: "file:///Users/valfromasimov/Library/CloudStorage/GoogleDrive-val@asimovcollective.com/My%20Drive/framework/cuff_of_thick_knit_cashmere_sweater._jcrew_--ar_43_--raw_--pr_f353e680-09f2-4c05-ad58-abe00fc984ae_1%201.png",
+        },
+        {
+          x: 640,
+          y: 348,
+          w: 134,
+          h: 178,
+          src: "file:///Users/valfromasimov/Library/CloudStorage/GoogleDrive-val@asimovcollective.com/My%20Drive/framework/closeup_on_knit_clothing_details_--ar_43_--raw_--profile_dyt9_81a9dd6e-88b2-41cd-980a-c44bb5d3e23d_0%201.png",
+        },
+        {
+          x: 708,
+          y: 368,
+          w: 176,
+          h: 242,
+          src: "file:///Users/valfromasimov/Library/CloudStorage/GoogleDrive-val@asimovcollective.com/My%20Drive/framework/minimalist_fashion_photography_high_quality_fabric_texture_na_bdf086bb-4cb6-4497-9d22-e13cadafc872_1%201.png",
+        },
+        {
+          x: 760,
+          y: 280,
+          w: 160,
+          h: 244,
+          src: "file:///Users/valfromasimov/Library/CloudStorage/GoogleDrive-val@asimovcollective.com/My%20Drive/framework/knitwear_brand_closeup_catalog_photos_--ar_43_--raw_--profile_f089e2e5-4462-4ee9-be83-4912c6344d7a_0%201.png",
+        },
+        {
+          x: 862,
+          y: 224,
+          w: 270,
+          h: 434,
+          src: "file:///Users/valfromasimov/Library/CloudStorage/GoogleDrive-val@asimovcollective.com/My%20Drive/framework/image%2014568.png",
+        },
+      ];
+
+      const backLayer = document.createElementNS(SVG_NS, "g");
+      const frontLayer = document.createElementNS(SVG_NS, "g");
+      const nodes = document.createElementNS(SVG_NS, "g");
+      const strands = [];
+      let sceneNodeMap = new Map();
+      let ideasColumnMetrics = { leftSpan: 0, rightSpan: 0 };
+
+      let currentMode = "nodes";
+      let tension = 0;
+      let scrollProgress = 0;
+      let lastTimestamp = 0;
+      let pointerActive = false;
+      let pointerX = 0;
+      let pointerY = 0;
+
+      function clamp(value, min, max) {
+        return Math.min(Math.max(value, min), max);
+      }
+
+      function lerp(start, end, amount) {
+        return start + (end - start) * amount;
+      }
+
+      function easeInOutCubic(value) {
+        return value < 0.5 ? 4 * value * value * value : 1 - Math.pow(-2 * value + 2, 3) / 2;
+      }
+
+      function hashString(value) {
+        let hash = 0;
+        for (let index = 0; index < value.length; index += 1) {
+          hash = (hash << 5) - hash + value.charCodeAt(index);
+          hash |= 0;
+        }
+        return Math.abs(hash);
+      }
+
+      function wrap(value, min, max) {
+        const range = max - min;
+        if (range <= 0) return min;
+        return ((((value - min) % range) + range) % range) + min;
+      }
+
+      function getTensionResponse(seed) {
+        const bucket = seed % 10;
+        if (bucket <= 1) return 0;
+        if (bucket <= 3) return 0.18;
+        if (bucket <= 5) return 0.42;
+        if (bucket <= 7) return 0.68;
+        return 1;
+      }
+
+      function syncTensionUI() {
+        tensionInput.value = `${Math.round(tension * 1000)}`;
+        tensionValue.value = tension.toFixed(2);
+        toggleTensionButton.textContent = tension < 0.5 ? "Set Loose" : "Set Tight";
+      }
+
+      function getRelease() {
+        return clamp(Math.max(scrollProgress * 0.92, tension), 0, 1);
+      }
+
+      function pointToPath(points) {
+        if (points.length < 2) return "";
+        let path = `M ${points[0].x} ${points[0].y}`;
+        for (let index = 1; index < points.length - 1; index += 1) {
+          const current = points[index];
+          const next = points[index + 1];
+          const midX = (current.x + next.x) / 2;
+          const midY = (current.y + next.y) / 2;
+          path += ` Q ${current.x} ${current.y}, ${midX} ${midY}`;
+        }
+        const penultimate = points[points.length - 2];
+        const last = points[points.length - 1];
+        path += ` Q ${penultimate.x} ${penultimate.y}, ${last.x} ${last.y}`;
+        return path;
+      }
+
+      function getTargetForStrand(strand, release) {
+        const looseness = easeInOutCubic(tension * strand.tensionResponse);
+        const slackProfile = 0.02 + ((strand.seed % 11) / 10) * 0.2;//*originally: 0.72
+        const slack = looseness * easeInOutCubic(release) * (slackProfile + strand.slackBias);
+        return { endX: strand.endX, endY: strand.endY, slack };
+      }
+
+      function updatePointerPosition(event) {
+        const bounds = frontSvg.getBoundingClientRect();
+        const scaleX = WIDTH / bounds.width;
+        const scaleY = HEIGHT / bounds.height;
+        pointerX = (event.clientX - bounds.left) * scaleX;
+        pointerY = (event.clientY - bounds.top) * scaleY;
+      }
+
+      function getSceneConfig() {
+        if (currentMode === "ideas") {
+          return {
+            nodes: ideasSceneNodes,
+            strands: ideasSceneStrands,
+            showLabels: true,
+            showRootLine: false,
+            cards: [],
+            dynamicText: true,
+          };
+        }
+
+        if (currentMode === "images") {
+          return {
+            nodes: imageSceneNodes,
+            strands: imageSceneStrands,
+            showLabels: false,
+            showRootLine: true,
+            cards: imageCards,
+            dynamicText: false,
+          };
+        }
+
+        return {
+          nodes: nodeSceneNodes,
+          strands: nodeSceneStrands,
+          showLabels: true,
+          showRootLine: false,
+          cards: [],
+          dynamicText: false,
+        };
+      }
+
+      function renderImageCards(cards) {
+        imageLayer.replaceChildren();
+        if (currentMode !== "images") return;
+
+        cards.forEach((card, index) => {
+          const element = document.createElement("div");
+          element.className = "image-card";
+          element.classList.add("is-entering");
+          element.style.left = `${(card.x / WIDTH) * 100}%`;
+          element.style.top = `${(card.y / HEIGHT) * 100}%`;
+          element.style.width = `${(card.w / WIDTH) * 100}%`;
+          element.style.height = `${(card.h / HEIGHT) * 100}%`;
+          element.style.setProperty("--enter-delay", `${index * 85}ms`);
+          element.style.setProperty("--idle-delay", `${index * 220}ms`);
+          const image = document.createElement("img");
+          image.src = card.src;
+          image.alt = "";
+          element.appendChild(image);
+          element.addEventListener(
+            "animationend",
+            () => {
+              element.classList.remove("is-entering");
+            },
+            { once: true }
+          );
+          imageLayer.appendChild(element);
+        });
+      }
+
+      function layoutIdeasColumns() {
+        const entries = Array.from(sceneNodeMap.values());
+        const leftNodes = entries.filter((node) => node.direction < 0);
+        const rightNodes = entries.filter((node) => node.direction > 0);
+
+        function assignColumn(nodes) {
+          let cursorY = IDEAS_TOP_Y;
+          nodes.forEach((node) => {
+            node.baseColumnY = cursorY;
+            node.columnHeight = ((node.lines?.length ?? 1) - 1) * (node.lineHeight ?? 42);
+            cursorY += node.columnHeight + IDEAS_COLUMN_GAP;
+          });
+          return cursorY - IDEAS_TOP_Y;
+        }
+
+        ideasColumnMetrics = {
+          leftSpan: assignColumn(leftNodes),
+          rightSpan: assignColumn(rightNodes),
+        };
+      }
+
+      function syncModeTabs() {
+        nodesTab.classList.toggle("is-active", currentMode === "nodes");
+        imagesTab.classList.toggle("is-active", currentMode === "images");
+        ideasTab.classList.toggle("is-active", currentMode === "ideas");
+        nodesTab.setAttribute("aria-selected", String(currentMode === "nodes"));
+        imagesTab.setAttribute("aria-selected", String(currentMode === "images"));
+        ideasTab.setAttribute("aria-selected", String(currentMode === "ideas"));
+      }
+
+      function initializeScene() {
+        const scene = getSceneConfig();
+        sceneNodeMap = new Map();
+        backSvg.setAttribute("viewBox", `0 0 ${WIDTH} ${HEIGHT}`);
+        frontSvg.setAttribute("viewBox", `0 0 ${WIDTH} ${HEIGHT}`);
+        backSvg.replaceChildren();
+        frontSvg.replaceChildren();
+        backLayer.replaceChildren();
+        frontLayer.replaceChildren();
+        nodes.replaceChildren();
+        strands.length = 0;
+        renderImageCards(scene.cards);
+
+        if (scene.showRootLine) {
+          const line = document.createElementNS(SVG_NS, "line");
+          line.setAttribute("x1", "0");
+          line.setAttribute("y1", `${scene.nodes[0].y}`);
+          line.setAttribute("x2", `${scene.nodes[0].x}`);
+          line.setAttribute("y2", `${scene.nodes[0].y}`);
+          line.setAttribute("stroke", "rgba(45, 41, 9, 0.4)");
+          line.setAttribute("stroke-width", "2");
+          backLayer.appendChild(line);
+        }
+
+        scene.strands.forEach(([startId, endId, slackBias], index) => {
+          const startNode = scene.nodes.find((node) => node.id === startId);
+          const endNode = scene.nodes.find((node) => node.id === endId);
+          const seed = hashString(`${startId}-${endId}`);
+          const renderLayer = currentMode === "images" ? ((seed % 10) < 6 ? "back" : "front") : "front";
+          const shadow = document.createElementNS(SVG_NS, "path");
+          shadow.setAttribute("class", "thread-shadow");
+          const thread = document.createElementNS(SVG_NS, "path");
+          thread.setAttribute("class", "thread-main");
+          const points = Array.from({ length: STRAND_POINTS }, (_, pointIndex) => {
+            const amount = pointIndex / (STRAND_POINTS - 1);
+            const x = lerp(startNode.x, endNode.x, amount);
+            const y = lerp(startNode.y, endNode.y, amount);
+            return { x, y, px: x, py: y };
+          });
+
+          strands.push({
+            index,
+            seed,
+            shadow,
+            thread,
+            points,
+            startId,
+            endId,
+            startX: startNode.x,
+            startY: startNode.y,
+            endX: endNode.x,
+            endY: endNode.y,
+            targetEndX: endNode.x,
+            targetEndY: endNode.y,
+            slackBias,
+            tensionResponse: getTensionResponse(seed),
+            renderLayer,
+            slack: 0,
+          });
+
+          (renderLayer === "back" ? backLayer : frontLayer).append(shadow, thread);
+        });
+
+        scene.nodes.forEach((node) => {
+          const entry = {
+            ...node,
+            currentX: node.x,
+            currentY: node.y,
+            textElement: null,
+            dotElement: null,
+          };
+          sceneNodeMap.set(node.id, entry);
+
+          if (node.r > 0) {
+            const dot = document.createElementNS(SVG_NS, "circle");
+            dot.setAttribute("class", "node-dot");
+            dot.setAttribute("cx", `${node.x}`);
+            dot.setAttribute("cy", `${node.y}`);
+            dot.setAttribute("r", `${node.r}`);
+            nodes.append(dot);
+            entry.dotElement = dot;
+          }
+
+          if (!scene.showLabels || (!node.label && !node.lines?.length)) return;
+
+          const text = document.createElementNS(SVG_NS, "text");
+          text.setAttribute("class", node.labelClass ?? "node-label");
+          const textX = node.textX ?? node.x + (node.align === "end" ? -18 : 14);
+          const textAnchor = node.textAnchor ?? (node.align === "end" ? "end" : "start");
+          text.setAttribute("x", `${textX}`);
+          text.setAttribute("y", `${node.y + 5}`);
+          text.setAttribute("text-anchor", textAnchor);
+          if (node.lines?.length) {
+            node.lines.forEach((line, index) => {
+              const tspan = document.createElementNS(SVG_NS, "tspan");
+              tspan.textContent = line;
+              tspan.setAttribute("x", `${textX}`);
+              tspan.setAttribute("dy", index === 0 ? "0" : `${node.lineHeight ?? 42}`);
+              text.appendChild(tspan);
+            });
+          } else {
+            text.textContent = node.label;
+          }
+          nodes.append(text);
+          entry.textElement = text;
+        });
+
+        if (currentMode === "ideas") {
+          layoutIdeasColumns();
+        }
+
+        backSvg.append(backLayer);
+        frontSvg.append(frontLayer, nodes);
+      }
+
+      function updateDynamicSceneNodes(timeSeconds) {
+        if (currentMode !== "ideas") return;
+
+        const minY = IDEAS_TOP_Y;
+        sceneNodeMap.forEach((node) => {
+          const columnSpeed = node.direction < 0 ? IDEAS_LEFT_SPEED : IDEAS_RIGHT_SPEED;
+          const columnSpan = node.direction < 0 ? ideasColumnMetrics.leftSpan : ideasColumnMetrics.rightSpan;
+          const offset = node.direction * columnSpeed * timeSeconds;
+          node.currentY = wrap(node.baseColumnY + offset, minY, minY + columnSpan);
+
+          if (node.dotElement) {
+            node.dotElement.setAttribute("cy", `${node.currentY}`);
+          }
+
+          if (node.textElement) {
+            node.textElement.setAttribute("y", `${node.currentY + 5}`);
+            if (node.lines?.length) {
+              const textX = node.textX ?? node.x + (node.align === "end" ? -18 : 14);
+              Array.from(node.textElement.children).forEach((tspan) => {
+                tspan.setAttribute("x", `${textX}`);
+              });
+            }
+          }
+        });
+      }
+
+      function solveStrand(strand, deltaTime, timeSeconds, release) {
+        const startNode = sceneNodeMap.get(strand.startId);
+        const endNode = sceneNodeMap.get(strand.endId);
+        if (startNode) {
+          strand.startX = startNode.currentX;
+          strand.startY = startNode.currentY;
+        }
+        if (endNode) {
+          strand.endX = endNode.currentX;
+          strand.endY = endNode.currentY;
+        }
+
+        const target = getTargetForStrand(strand, release);
+        const points = strand.points;
+        strand.targetEndX = target.endX;
+        strand.targetEndY = target.endY;
+        strand.slack = target.slack;
+
+        const totalDistance = Math.hypot(strand.targetEndX - strand.startX, strand.targetEndY - strand.startY);
+        const segmentLength = (totalDistance * (1 + strand.slack * 0.09)) / (points.length - 1);
+        const gravity = lerp(0.012, 0.24, strand.slack);
+        const breeze =
+          strand.slack > 0.8 //originally: 0.28
+            ? Math.sin(timeSeconds * 1.2 + strand.index * 0.6) * strand.slack * 0.18
+            : 0;
+
+        points[0].x = strand.startX;
+        points[0].y = strand.startY;
+        points[0].px = strand.startX;
+        points[0].py = strand.startY;
+
+        const lastPoint = points[points.length - 1];
+        lastPoint.x = strand.targetEndX;
+        lastPoint.y = strand.targetEndY;
+        lastPoint.px = strand.targetEndX;
+        lastPoint.py = strand.targetEndY;
+
+        for (let index = 1; index < points.length - 1; index += 1) {
+          const point = points[index];
+          const velocityX = (point.x - point.px) * 0.98;
+          const velocityY = (point.y - point.py) * 0.98;
+          point.px = point.x;
+          point.py = point.y;
+          point.x += velocityX + breeze * (index / points.length) * deltaTime * 60;
+          point.y += velocityY + gravity * deltaTime * 60;
+
+          if (pointerActive) {
+            const dx = point.x - pointerX;
+            const dy = point.y - pointerY;
+            const distance = Math.hypot(dx, dy) || 0.0001;
+            const influenceRadius = 92 + strand.slack * 72;
+            if (distance < influenceRadius) {
+              const falloff = 1 - distance / influenceRadius;
+              const caressStrength = (0.42 + strand.slack * 0.48) * falloff * falloff;
+              point.x += (dx / distance) * caressStrength * deltaTime * 60;
+              point.y += (dy / distance) * caressStrength * deltaTime * 60;
+            }
+          }
+        }
+
+        for (let pass = 0; pass < 6; pass += 1) {
+          points[0].x = strand.startX;
+          points[0].y = strand.startY;
+          lastPoint.x = strand.targetEndX;
+          lastPoint.y = strand.targetEndY;
+
+          for (let index = 0; index < points.length - 1; index += 1) {
+            const current = points[index];
+            const next = points[index + 1];
+            const dx = next.x - current.x;
+            const dy = next.y - current.y;
+            const distance = Math.hypot(dx, dy) || 0.0001;
+            const difference = (distance - segmentLength) / distance;
+            const offsetX = dx * difference;
+            const offsetY = dy * difference;
+
+            if (index !== 0) {
+              current.x += offsetX * 0.5;
+              current.y += offsetY * 0.5;
+            }
+
+            if (index + 1 !== points.length - 1) {
+              next.x -= offsetX * 0.5;
+              next.y -= offsetY * 0.5;
+            }
+          }
+        }
+
+        const pathData = pointToPath(points);
+        strand.shadow.setAttribute("d", pathData);
+        strand.shadow.setAttribute("stroke-width", `${lerp(2.2, 4.4 + strand.slack * 4.8, release)}`);
+        strand.thread.setAttribute("d", pathData);
+        strand.thread.setAttribute("stroke-width", `${lerp(0.95, 1.2 + strand.slack * 1.05, release)}`);
+      }
+
+      function syncScrollProgress() {
+        const scrollable = Math.max(document.body.scrollHeight - window.innerHeight, 1);
+        scrollProgress = clamp(window.scrollY / scrollable, 0, 1);
+      }
+
+      function frame(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const deltaTime = clamp((timestamp - lastTimestamp) / 1000, 1 / 120, 1 / 24);
+        lastTimestamp = timestamp;
+        const timeSeconds = timestamp / 1000;
+        const release = getRelease();
+
+        updateDynamicSceneNodes(timeSeconds);
+
+        strands.forEach((strand) => {
+          solveStrand(strand, deltaTime, timeSeconds, release);
+        });
+
+        window.requestAnimationFrame(frame);
+      }
+
+      window.addEventListener("scroll", syncScrollProgress, { passive: true });
+      window.addEventListener("resize", syncScrollProgress);
+      frontSvg.addEventListener("pointerenter", (event) => {
+        pointerActive = true;
+        updatePointerPosition(event);
+      });
+      frontSvg.addEventListener("pointermove", (event) => {
+        updatePointerPosition(event);
+      });
+      frontSvg.addEventListener("pointerleave", () => {
+        pointerActive = false;
+      });
+      nodesTab.addEventListener("click", () => {
+        currentMode = "nodes";
+        syncModeTabs();
+        initializeScene();
+      });
+      imagesTab.addEventListener("click", () => {
+        currentMode = "images";
+        syncModeTabs();
+        initializeScene();
+      });
+      ideasTab.addEventListener("click", () => {
+        currentMode = "ideas";
+        syncModeTabs();
+        initializeScene();
+      });
+      tensionInput.addEventListener("input", () => {
+        tension = Number(tensionInput.value) / 1000;
+        syncTensionUI();
+      });
+      toggleTensionButton.addEventListener("click", () => {
+        tension = tension < 0.5 ? 1 : 0;
+        syncTensionUI();
+      });
+
+      initializeScene();
+      syncScrollProgress();
+      syncModeTabs();
+      syncTensionUI();
+      window.requestAnimationFrame(frame);
+    </script>
+    <script src="./global-nav.js"></script>
+  </body>
+</html>

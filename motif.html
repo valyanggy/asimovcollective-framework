@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Framework Motif Maker</title>
+    <link rel="stylesheet" href="./motif.css" />
+    <link rel="stylesheet" href="./global-nav.css" />
+  </head>
+  <body>
+    <main class="motif-page">
+      <header class="motif-brand" aria-label="Framework">
+        <span class="motif-brand__mark" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+        <span class="motif-brand__word">framework</span>
+      </header>
+
+      <button
+        id="toggle-motif-panel"
+        class="motif-toggle"
+        type="button"
+        aria-expanded="true"
+      >
+        Hide
+      </button>
+
+      <section class="motif-sheet" aria-label="Printable motif chart">
+        <canvas id="motif-canvas" width="1200" height="1400" aria-label="Motif chart drawing canvas"></canvas>
+      </section>
+
+      <aside id="motif-panel" class="motif-panel" aria-label="Motif controls">
+        <article class="motif-controls-card">
+          <div class="motif-controls-card__header">
+            <div>
+              <p class="motif-eyebrow">Motif maker</p>
+              <h1>Grid controls</h1>
+            </div>
+            <span id="motif-status" class="motif-badge">Draw mode</span>
+          </div>
+
+          <div class="motif-toolbar">
+            <button id="motif-draw" class="control-button" type="button">Draw</button>
+            <button id="motif-erase" class="control-button control-button--light" type="button">Erase</button>
+            <button id="motif-clear" class="control-button control-button--light" type="button">Clear</button>
+          </div>
+
+          <div class="motif-grid-settings">
+            <label>
+              <span>Columns</span>
+              <input id="motif-cols" type="range" min="16" max="120" step="2" value="64" />
+              <output id="motif-cols-value" for="motif-cols">64</output>
+            </label>
+
+            <label>
+              <span>Rows</span>
+              <input id="motif-rows" type="range" min="24" max="180" step="2" value="96" />
+              <output id="motif-rows-value" for="motif-rows">96</output>
+            </label>
+
+            <label class="motif-check">
+              <input id="motif-mirror-x" type="checkbox" checked />
+              <span>Mirror left/right</span>
+            </label>
+
+            <label class="motif-check">
+              <input id="motif-mirror-y" type="checkbox" />
+              <span>Mirror top/bottom</span>
+            </label>
+          </div>
+
+          <div class="motif-toolbar motif-toolbar--footer">
+            <button id="motif-export" class="control-button" type="button">Export PNG</button>
+            <button id="motif-print" class="control-button control-button--light" type="button">Print chart</button>
+          </div>
+        </article>
+      </aside>
+    </main>
+
+    <script src="./motif.js"></script>
+    <script src="./global-nav.js"></script>
+  </body>
+</html>

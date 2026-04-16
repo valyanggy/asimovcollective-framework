@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Framework Website Scroll Prototype</title>
+    <link rel="stylesheet" href="./website-sector.css" />
+    <link rel="stylesheet" href="./global-nav.css" />
+  </head>
+  <body>
+    <main>
+      <section id="top" class="website-spacer" aria-label="Website sector lead in">
+        <div class="website-spacer__panel">[PREVIOUS SECTION]</div>
+      </section>
+
+      <section id="website-sector" class="website-scroll" aria-label="Framework website sector scroll prototype">
+        <svg class="website-scroll__yarn" aria-hidden="true">
+          <path class="website-scroll__yarn-shadow" />
+          <path class="website-scroll__yarn-thread" />
+        </svg>
+        <div class="website-scroll__feeder" aria-hidden="true">
+          <svg width="123" height="100" viewBox="0 0 123 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M122.3 60.1752C122.3 65.372 116.782 67.7678 110.078 70.4193L32.5732 99.6137C26.0708 101.024 19.3371 98.5412 15.3076 93.2465L3.50098 77.724L3.29102 77.4408C1.22563 74.6076 0.0770551 71.2098 0.0048828 67.7045L0 67.3529L1.51686e-06 32.6508C0.000270059 28.9043 1.23235 25.2613 3.50098 22.2797L15.3076 6.75723C19.3371 1.46248 26.0708 -1.02077 32.5732 0.390041L110.078 29.5844C116.321 32.2723 122.3 34.5776 122.3 39.8285V60.1752ZM91.792 43.9545C91.7918 41.8164 90.2975 39.9694 88.208 39.516L36.0107 28.1879C33.179 27.5735 30.5029 29.7337 30.5029 32.6313L30.5029 67.3676C30.503 70.2651 33.1791 72.4204 36.0107 71.8061L88.208 60.4828C90.2969 60.0296 91.7909 58.1816 91.792 56.0443V43.9545Z"
+              fill="black"
+            />
+          </svg>
+        </div>
+
+        <article class="scroll-beat scroll-beat--first" data-beat="speed">
+          <div class="scroll-beat__media dark-plate dark-plate--speed" aria-label="Soft-wear Speed visual">
+            <img src="./website-speed.png" alt="Soft-wear Speed visual" />
+          </div>
+
+          <div class="scroll-beat__copy">
+            <h2>Software-driven<br />production scheduling</h2>
+            <a class="scroll-beat__tag scroll-beat__tag--blue" href="#materials" data-yarn-target>Our 26SS Lookbook</a>
+          </div>
+        </article>
+
+        <article id="materials" class="scroll-beat scroll-beat--second" data-beat="materials">
+          <div class="scroll-beat__copy">
+            <h2>Integrated material handling</h2>
+            <a class="scroll-beat__tag scroll-beat__tag--green" href="#automation" data-yarn-target>Get To Know About Materials</a>
+          </div>
+
+          <div class="scroll-beat__media dark-plate dark-plate--materials" aria-label="Material handling visual">
+            <img src="./website-materials.png" alt="Designed and manufactured material handling visual" />
+          </div>
+        </article>
+
+        <article id="automation" class="scroll-beat scroll-beat--third" data-beat="automation">
+          <div class="scroll-beat__media dark-plate dark-plate--automation" aria-label="Factory-scale automation visual">
+            <img src="./website-automation.png" alt="Factory-scale automation machine visual" />
+          </div>
+
+          <div class="scroll-beat__copy">
+            <h2>Factory-scale automation</h2>
+            <a class="scroll-beat__tag scroll-beat__tag--peach" href="#vision" data-yarn-target>Understand Scale</a>
+          </div>
+        </article>
+
+        <a id="vision" class="website-scroll__vision" href="#top" data-yarn-target>Our Vision</a>
+      </section>
+    </main>
+    <script src="./website-sector.js"></script>
+    <script src="./global-nav.js"></script>
+  </body>
+</html>
