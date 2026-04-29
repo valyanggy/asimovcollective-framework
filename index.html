@@ -9,6 +9,9 @@
   </head>
   <body class="home">
     <main class="app">
+      <svg class="page-yarn" aria-hidden="true">
+        <path id="page-yarn-path" class="page-yarn__path"></path>
+      </svg>
       <section class="manufacturing-hero" aria-labelledby="manufacturing-hero-title">
         <div class="sku-line-toggle" aria-label="SKU line style">
           <button class="sku-line-toggle__button is-active" type="button" data-sku-line-mode="curve">
@@ -19,6 +22,9 @@
           </button>
           <button class="sku-line-toggle__button" type="button" data-sku-line-mode="ticker">
             Ticker
+          </button>
+          <button class="sku-line-toggle__button" type="button" data-sku-line-mode="code">
+            Code
           </button>
         </div>
         <div class="manufacturing-hero__copy">
@@ -33,10 +39,106 @@
         <div class="manufacturing-hero__visual" aria-label="Animated SKU production flow">
           <canvas id="sku-flow" aria-hidden="true"></canvas>
           <div id="sku-ticker-labels" class="sku-ticker-labels" aria-hidden="true"></div>
+          <canvas id="sku-dots" aria-hidden="true"></canvas>
           <div id="sku-tooltip" class="sku-tooltip" hidden>
             <span class="sku-tooltip__code"></span>
             <strong class="sku-tooltip__name"></strong>
             <span class="sku-tooltip__meta"></span>
+          </div>
+        </div>
+      </section>
+      <section id="demand-production" class="demand-production" aria-labelledby="demand-production-title">
+        <div class="demand-production__label">Why Framework /</div>
+        <div class="demand-production__intro">
+          <h2 id="demand-production-title">Demand-Driven Production</h2>
+          <p>
+            Framework shifts production closer to real demand, reducing excess inventory and improving sell-through by
+            enabling smaller production runs, faster response demand signals, and continuous replenishment as products
+            sell.
+          </p>
+        </div>
+        <div class="demand-production__field" aria-hidden="true">
+          <div class="demand-production__threads"></div>
+          <div class="demand-production__codes">
+            <span>APR-TSH-SS-BLK-S</span>
+            <span>APR-TSH-SS-BLK-M</span>
+            <span>APR-TSH-SS-BLK-L</span>
+            <span>APR-TSH-SS-WHT-S</span>
+            <span>APR-TSH-SS-WHT-M</span>
+            <span>APR-TSH-SS-WHT-L</span>
+          </div>
+        </div>
+      </section>
+      <section id="journey-story" class="journey-story" aria-labelledby="journey-story-title">
+        <div class="journey-story__rail journey-story__rail--left" aria-hidden="true"></div>
+        <div class="journey-story__card">
+          <div class="journey-story__content">
+            <header class="journey-story__header">
+              <h2 id="journey-story-title">
+                From <em>Yarn</em> to <br />
+                <em>Garment</em> to <em>Customer</em>
+              </h2>
+            </header>
+            <div class="journey-story__body">
+              <p>
+                Framework produces garments directly from yarn using
+                <span class="journey-chip journey-chip--blue">
+                  <span class="journey-chip__icon" aria-hidden="true"></span>
+                  automated 3D knitting
+                </span>
+                , replacing
+              </p>
+              <p>
+                complex cut-and-sew workflows with
+                <span class="journey-chip journey-chip--orange">
+                  <span class="journey-chip__icon" aria-hidden="true"></span>
+                  a single streamlined process.
+                </span>
+                Rather than paying for
+              </p>
+              <p>
+                finished garments upfront, brands invest in
+                <span class="journey-chip journey-chip--green">
+                  <span class="journey-chip__icon" aria-hidden="true"></span>
+                  raw material and produce
+                  <button
+                    id="journey-demand-trigger"
+                    class="journey-demand-trigger"
+                    type="button"
+                    aria-label="Place on demand order"
+                  >
+                    on demand
+                  </button>
+                </span>
+                , with
+              </p>
+              <p>fulfillment routed directly to warehouses, retail, or end customers.</p>
+            </div>
+          </div>
+          <div id="journey-burst-layer" class="journey-burst-layer" aria-hidden="true"></div>
+        </div>
+        <div class="journey-story__rail journey-story__rail--right" aria-hidden="true"></div>
+      </section>
+      <section id="gradient-scroll-story" class="gradient-scroll-story" aria-labelledby="gradient-scroll-title">
+        <div class="gradient-scroll-story__sticky">
+          <div class="gradient-scroll-story__field" aria-hidden="true">
+            <div class="gradient-scroll-story__backdrop"></div>
+            <div class="gradient-scroll-story__layer gradient-scroll-story__layer--blue"></div>
+            <div class="gradient-scroll-story__layer gradient-scroll-story__layer--dark"></div>
+            <div class="gradient-scroll-story__waist"></div>
+            <div class="gradient-scroll-story__glow"></div>
+            <div class="gradient-scroll-story__fade"></div>
+          </div>
+          <div class="gradient-scroll-story__copy">
+            <h2 id="gradient-scroll-title">Purpose-built for IP</h2>
+            <p>
+              Story is the infrastructure layer that makes IP and real-world data programmable, enforceable, and
+              monetizable.
+            </p>
+          </div>
+          <div class="gradient-scroll-story__next" aria-hidden="true">
+            <h3>Programmable Licensing</h3>
+            <p>Machine-readable, legally enforceable, and ready for autonomous workflows</p>
           </div>
         </div>
       </section>
@@ -572,6 +674,9 @@
     </main>
     <script src="./main.js"></script>
     <script src="./hero.js"></script>
+    <script src="./page-yarn.js"></script>
+    <script src="./journey-burst.js"></script>
+    <script src="./gradient-scroll.js"></script>
     <script src="./global-nav.js"></script>
   </body>
 </html>

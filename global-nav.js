@@ -7,7 +7,7 @@
     { number: "2", label: "Motif Maker", href: "./motif.html", page: "motif.html" },
     {
       number: "1",
-      label: "Micro Direction",
+      label: "Micro Directions",
       href: "./index.html#basic",
       matches: [
         "basic",

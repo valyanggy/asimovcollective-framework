@@ -1,16 +1,20 @@
 const skuCanvas = document.querySelector("#sku-flow");
+const skuDotsCanvas = document.querySelector("#sku-dots");
 const skuTooltip = document.querySelector("#sku-tooltip");
 const skuTickerLabels = document.querySelector("#sku-ticker-labels");
 const skuLineToggleButtons = document.querySelectorAll("[data-sku-line-mode]");
 
-if (skuCanvas && skuTooltip) {
+if (skuCanvas && skuDotsCanvas && skuTooltip) {
   const skuCtx = skuCanvas.getContext("2d");
+  const skuDotsCtx = skuDotsCanvas.getContext("2d");
   const tooltipCode = skuTooltip.querySelector(".sku-tooltip__code");
   const tooltipName = skuTooltip.querySelector(".sku-tooltip__name");
   const tooltipMeta = skuTooltip.querySelector(".sku-tooltip__meta");
   const skuDpr = Math.min(window.devicePixelRatio || 1, 2);
   const SKU_BASE_SPEED = 0.0045;
   const SKU_SPEED_VARIANCE = 0.014;
+  const SKU_CODE_BASE_SPEED = 0.0292;
+  const SKU_CODE_SPEED_VARIANCE = 0;
   const SKU_TRAFFIC_EASE_IN = 4.8;
   const SKU_TRAFFIC_EASE_OUT = 6.5;
   const SKU_TRAFFIC_SLOWDOWN = 0.82;
@@ -18,44 +22,52 @@ if (skuCanvas && skuTooltip) {
   const SKU_SECTION_X_OFFSET = -10;
   const SKU_SECTION_SCALE = 0.5;
   const SKU_TICKER_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-";
+  const SKU_CODE_TICKER_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  const SKU_CODE_SCRAMBLE_INTERVAL = 140;
+  const SKU_CODE_ENABLE_SCRAMBLE = true;
+  const SKU_CODE_MAX_SCRAMBLE_CYCLES = 3;
+  const SKU_LANE_SHIMMER_SPEED = 0.0051;
+  const SKU_LANE_SHIMMER_MIN = 0.2;
+  const SKU_LANE_SHIMMER_MAX = 1;
+  const SKU_TICKER_X_SHIFT = -50;
 
-  const yarnViewBox = { width: 1480, height: 480, originX: 477.245, originY: 263.5 };
+  const yarnViewBox = { width: 1480, height: 481, originX: 679.245, originY: 263.5 };
   const curveLaneDefs = [
     {
       color: "#465500",
-      d: "M213.185 263.5H578.002C933.379 263.5 966.696 0.500002 1333.18 0.500002C1699.66 0.500002 1804.66 263.5 1917.33 263.5C2030 263.5 2135 263.5 2135 263.5",
+      d: "M315.184 263.5H680.001C1035.38 263.5 1151 0.5 1356 0.5C1561 0.5 1941.66 0.5 2054.33 0.5C2167 0.5 2272 0.5 2272 0.5",
     },
     {
       color: "#3E8BC4",
-      d: "M212.25 263.5H577.245C932.795 263.5 966.128 74.5 1332.79 74.5C1699.45 74.5 1804.5 263.5 1917.23 263.5C2029.95 263.5 2135 263.5 2135 263.5",
+      d: "M314.25 263.5H679.245C1034.8 263.5 1143 74.5 1360 74.5C1577 74.5 1906.5 68.5 2019.23 68.5C2131.95 68.5 2237 263.5 2237 263.5",
     },
     {
       color: "#87C0EA",
-      d: "M212.25 263.5H577.245C932.795 263.5 966.128 140.5 1332.79 140.5C1699.45 140.5 1804.5 263.5 1917.23 263.5C2029.95 263.5 2135 263.5 2135 263.5",
+      d: "M314.25 263.5H679.245C1034.8 263.5 1110 140.5 1366 140.5C1622 140.5 1906.5 140.5 2019.23 140.5C2131.95 140.5 2237 263.5 2237 263.5",
     },
     {
       color: "#C9E1F3",
-      d: "M212.25 263.5H577.245C932.795 263.5 966.128 196.5 1332.79 196.5C1699.45 196.5 1804.5 263.5 1917.23 263.5C2029.95 263.5 2135 263.5 2135 263.5",
+      d: "M314.25 263.5H679.245C1034.8 263.5 1068.13 196.5 1434.79 196.5C1801.45 196.5 1906.5 196.5 2019.23 196.5C2131.95 196.5 2237 263.5 2237 263.5",
     },
     {
       color: "#C0D467",
-      d: "M212.25 263.5H577.245C932.795 263.5 966.128 246.5 1332.79 246.5C1699.45 246.5 1804.5 263.5 1917.23 263.5C2029.95 263.5 2135 263.5 2135 263.5",
+      d: "M314.25 263.5H679.245C1034.8 263.5 1068.13 246.5 1434.79 246.5C1801.45 246.5 1911.05 246.5 2023.78 246.5C2136.51 246.5 2237 263.5 2237 263.5",
     },
     {
       color: "#F5C490",
-      d: "M212.25 263.5H577.245C932.795 263.5 966.128 311.5 1332.79 311.5C1699.45 311.5 1804.5 263.5 1917.23 263.5C2029.95 263.5 2135 263.5 2135 263.5",
+      d: "M314.25 263.5H679.245C1034.8 263.5 1068.13 311.5 1434.79 311.5C1801.45 311.5 1893.64 311.5 2006.36 311.5C2119.09 311.5 2237 263.5 2237 263.5",
     },
     {
       color: "#C77B24",
-      d: "M212.25 264.5H577.245C932.795 264.5 966.128 359.5 1332.79 359.5C1699.45 359.5 1804.5 264.5 1917.23 264.5C2029.95 264.5 2135 264.5 2135 264.5",
+      d: "M314.25 264.5H679.245C1034.8 264.5 1068.13 359.5 1434.79 359.5C1801.45 359.5 1906.5 359.5 2019.23 359.5C2131.95 359.5 2237 264.5 2237 264.5",
     },
     {
       color: "#E8A257",
-      d: "M212.25 264.5H577.245C932.795 264.5 966.128 409.5 1332.79 409.5C1699.45 409.5 1804.5 264.5 1917.23 264.5C2029.95 264.5 2135 264.5 2135 264.5",
+      d: "M314.25 264.5H679.245C1034.8 264.5 1132 409.5 1351 409.5C1570 409.5 1906.5 409.5 2019.23 409.5C2131.95 409.5 2237 264.5 2237 264.5",
     },
     {
       color: "#F5C490",
-      d: "M-413 264.5H577.245C932.795 264.5 966.128 479.5 1332.79 479.5C1699.45 479.5 1804.5 264.5 1917.23 264.5C2029.95 264.5 2135 264.5 2135 264.5",
+      d: "M-311 264.5H679.245C1034.8 264.5 1165 479.5 1344 479.5C1523 479.5 1906.5 480.5 2019.23 480.5C2131.95 480.5 2237 480.5 2237 480.5",
     },
   ];
   const straightLaneDefs = [
@@ -124,6 +136,12 @@ if (skuCanvas && skuTooltip) {
     "APR-SCR-FNE-PIN-OS",
     "APR-DRS-COL-BLK-S",
   ];
+  const codeSkuParts = {
+    seasons: ["FW24", "SS25", "PS24", "HO24", "FW25"],
+    products: ["TSHIRT", "HOODIE", "SWEATER", "CARDIGAN", "TANK", "PANT", "SKIRT", "VEST"],
+    colors: ["BLK", "WHT", "NVY", "OLV", "RED", "CRM", "SLT", "SKY"],
+    sizes: ["XS", "S", "M", "L", "XL"],
+  };
 
   const dots = [];
   const pointer = { x: 0, y: 0, active: false };
@@ -135,9 +153,12 @@ if (skuCanvas && skuTooltip) {
   let hoveredDot = null;
   let lastTime = performance.now();
   const requestedLineMode = new URLSearchParams(window.location.search).get("line");
-  const initialLineMode = requestedLineMode === "straight" || requestedLineMode === "ticker" ? requestedLineMode : "curve";
+  const initialLineMode =
+    requestedLineMode === "straight" || requestedLineMode === "ticker" || requestedLineMode === "code"
+      ? requestedLineMode
+      : "curve";
   let activeLineMode = initialLineMode;
-  let activeLaneDefs = activeLineMode === "curve" ? curveLaneDefs : straightLaneDefs;
+  let activeLaneDefs = activeLineMode === "straight" ? straightLaneDefs : curveLaneDefs;
   let tickerStates = [];
 
   const pathSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -150,6 +171,10 @@ if (skuCanvas && skuTooltip) {
     lane.path2d = new Path2D(lane.d);
     lane.pathElement = document.createElementNS("http://www.w3.org/2000/svg", "path");
     lane.pathElement.setAttribute("d", lane.d);
+    lane.opacity = 0.88;
+    lane.opacityMin = SKU_LANE_SHIMMER_MIN;
+    lane.opacityMax = SKU_LANE_SHIMMER_MAX;
+    lane.shimmerOffset = Math.random() * Math.PI * 2;
     pathSvg.appendChild(lane.pathElement);
   });
 
@@ -185,6 +210,7 @@ if (skuCanvas && skuTooltip) {
           sku,
           x: 0,
           y: 0,
+          previousProgress: 0,
         });
       }
     });
@@ -196,7 +222,10 @@ if (skuCanvas && skuTooltip) {
     heroHeight = Math.max(1, rect.height);
     skuCanvas.width = Math.round(heroWidth * skuDpr);
     skuCanvas.height = Math.round(heroHeight * skuDpr);
+    skuDotsCanvas.width = Math.round(heroWidth * skuDpr);
+    skuDotsCanvas.height = Math.round(heroHeight * skuDpr);
     skuCtx.setTransform(skuDpr, 0, 0, skuDpr, 0, 0);
+    skuDotsCtx.setTransform(skuDpr, 0, 0, skuDpr, 0, 0);
     yarnScale = (heroHeight / yarnViewBox.height) * SKU_SECTION_SCALE;
     sourcePoint = {
       x: Math.max(26, heroWidth * 0.01) + SKU_SECTION_X_OFFSET,
@@ -231,20 +260,48 @@ if (skuCanvas && skuTooltip) {
     return closest;
   }
 
-  function drawLane(lane) {
+  function getLaneProgressNearX(lane, targetX) {
+    let closestProgress = 0.72;
+    let closestDistance = Infinity;
+    for (let step = 0; step <= 80; step += 1) {
+      const progress = step / 80;
+      const point = getLanePoint(lane, progress);
+      const distance = Math.abs(point.x - targetX);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestProgress = progress;
+      }
+    }
+    return closestProgress;
+  }
+
+  function drawLane(lane, now) {
     skuCtx.save();
     skuCtx.translate(yarnOffset.x, yarnOffset.y);
     skuCtx.scale(yarnScale, yarnScale);
     skuCtx.strokeStyle = lane.color;
     skuCtx.lineWidth = 1 / yarnScale;
-    skuCtx.globalAlpha = 0.88;
+    const shimmer = (Math.sin(now * SKU_LANE_SHIMMER_SPEED + lane.shimmerOffset) + 1) * 0.5;
+    const minOpacity = lane.opacityMin ?? SKU_LANE_SHIMMER_MIN;
+    const maxOpacity = lane.opacityMax ?? SKU_LANE_SHIMMER_MAX;
+    skuCtx.globalAlpha = minOpacity + (maxOpacity - minOpacity) * shimmer;
     skuCtx.stroke(lane.path2d);
     skuCtx.restore();
+  }
+
+  function getRandomCodeSku() {
+    const season = codeSkuParts.seasons[Math.floor(Math.random() * codeSkuParts.seasons.length)];
+    const product = codeSkuParts.products[Math.floor(Math.random() * codeSkuParts.products.length)];
+    const styleNumber = String(Math.floor(Math.random() * 999) + 1).padStart(3, "0");
+    const color = codeSkuParts.colors[Math.floor(Math.random() * codeSkuParts.colors.length)];
+    const size = codeSkuParts.sizes[Math.floor(Math.random() * codeSkuParts.sizes.length)];
+    return `${season}-${product}-${styleNumber}-${color}-${size}`;
   }
 
   function updateDots(delta) {
     const heldLane = hoveredDot ? hoveredDot.laneIndex : -1;
     dots.forEach((dot) => {
+      dot.previousProgress = dot.progress;
       const inTraffic = hoveredDot && dot.laneIndex === heldLane && dot.progress < hoveredDot.progress;
       const targetEase = inTraffic ? 1 : 0;
       const easeRate = inTraffic ? SKU_TRAFFIC_EASE_IN : SKU_TRAFFIC_EASE_OUT;
@@ -322,10 +379,30 @@ if (skuCanvas && skuTooltip) {
     return SKU_TICKER_ALPHABET[Math.floor(Math.random() * SKU_TICKER_ALPHABET.length)];
   }
 
+  function getRandomCodeTickerCharacter() {
+    return SKU_CODE_TICKER_ALPHABET[Math.floor(Math.random() * SKU_CODE_TICKER_ALPHABET.length)];
+  }
+
   function buildTickerDisplay(state, now) {
-    const duration = state.endTime - state.startTime;
-    const progress = duration <= 0 ? 1 : Math.min(1, (now - state.startTime) / duration);
+    const progress = state.compact
+      ? Math.min(1, Math.max(0, state.revealProgress ?? 1))
+      : (() => {
+          const duration = state.endTime - state.startTime;
+          return duration <= 0 ? 1 : Math.min(1, (now - state.startTime) / duration);
+        })();
     const revealCount = Math.floor(progress * state.target.length);
+    if (!state.compact || !state.scrambleOutput || now >= state.nextScrambleAt) {
+      let scrambleOutput = "";
+      for (let index = 0; index < state.target.length; index += 1) {
+        if (state.target[index] === "-") {
+          scrambleOutput += "-";
+        } else {
+          scrambleOutput += state.compact ? getRandomCodeTickerCharacter() : getRandomTickerCharacter();
+        }
+      }
+      state.scrambleOutput = scrambleOutput;
+      state.nextScrambleAt = now + (state.compact ? SKU_CODE_SCRAMBLE_INTERVAL : 0);
+    }
     let output = "";
     for (let index = 0; index < state.target.length; index += 1) {
       if (index < revealCount) {
@@ -333,42 +410,122 @@ if (skuCanvas && skuTooltip) {
       } else if (state.target[index] === "-") {
         output += "-";
       } else {
-        output += getRandomTickerCharacter();
+        output += state.scrambleOutput[index];
       }
     }
     return output;
   }
 
+  function renderCompactTickerLabel(state, now) {
+    const progress = Math.min(1, Math.max(0, state.revealProgress ?? 1));
+    const frontier = progress * state.target.length;
+    if (
+      SKU_CODE_ENABLE_SCRAMBLE &&
+      state.scrambleCycles < SKU_CODE_MAX_SCRAMBLE_CYCLES &&
+      (!state.scrambleOutput || now >= state.nextScrambleAt)
+    ) {
+      let scrambleOutput = "";
+      for (let index = 0; index < state.target.length; index += 1) {
+        scrambleOutput += state.target[index] === "-" ? "-" : getRandomCodeTickerCharacter();
+      }
+      state.scrambleOutput = scrambleOutput;
+      state.nextScrambleAt = now + SKU_CODE_SCRAMBLE_INTERVAL;
+      state.scrambleCycles += 1;
+    }
+
+    const fragment = document.createDocumentFragment();
+    for (let index = 0; index < state.target.length; index += 1) {
+      const span = document.createElement("span");
+      span.className = "sku-ticker-char";
+      const targetChar = state.target[index];
+      if (targetChar === "-") {
+        span.textContent = "-";
+        span.style.opacity = "1";
+        span.style.filter = "none";
+      } else {
+        const charProgress = Math.min(1, Math.max(0, frontier - index));
+        span.textContent =
+          SKU_CODE_ENABLE_SCRAMBLE && charProgress <= 0.58 ? state.scrambleOutput[index] : targetChar;
+        span.style.opacity = `${0.24 + charProgress * 0.76}`;
+        span.style.filter = `blur(${(1 - charProgress) * 4.5}px)`;
+      }
+      fragment.appendChild(span);
+    }
+    state.label.replaceChildren(fragment);
+  }
+
+  function updateCodeTickerSpan(state, laneIndex) {
+    const lane = activeLaneDefs[laneIndex];
+    const labelX = Math.max(120, heroWidth - 168) + SKU_TICKER_X_SHIFT;
+    const charWidth = 0.68 * 11;
+    const measuredWidth = state.target.length * charWidth + 12;
+    state.triggerProgress = getLaneProgressNearX(lane, labelX + 2);
+    state.settleProgress = getLaneProgressNearX(lane, labelX + measuredWidth + 8);
+  }
+
+  function activateCodeTickerState(state, dotId, now, laneIndex) {
+    state.target = getRandomCodeSku();
+    state.revealProgress = 0;
+    state.activeTriggerId = dotId;
+    state.scrambleOutput = state.target;
+    state.nextScrambleAt = now;
+    state.scrambleCycles = 0;
+    state.startTime = now;
+    state.endTime = now;
+    updateCodeTickerSpan(state, laneIndex);
+  }
+
   function createTickerLabels() {
     if (!skuTickerLabels) return;
     skuTickerLabels.replaceChildren();
+    const isCode = activeLineMode === "code";
     tickerStates = activeLaneDefs.map((lane, index) => {
       const label = document.createElement("span");
       label.className = "sku-ticker-label";
+      if (isCode) {
+        label.classList.add("sku-ticker-label--compact");
+      }
       skuTickerLabels.appendChild(label);
-      const target = tickerSkuCodes[index % tickerSkuCodes.length];
+      const target = isCode ? getRandomCodeSku() : tickerSkuCodes[index % tickerSkuCodes.length];
+      const startTime = performance.now();
       return {
         label,
         target,
-        startTime: performance.now(),
-        endTime: performance.now() + 1200 + index * 55,
-        nextChange: performance.now() + 2400 + index * 180,
+        startTime,
+        endTime: startTime + (isCode ? 1900 + index * 95 : 1200 + index * 55),
+        nextChange: startTime + (isCode ? Infinity : 2400 + index * 180),
+        triggerProgress: 0,
+        settleProgress: 1,
+        revealProgress: 1,
+        activeTriggerId: null,
+        scrambleOutput: target,
+        nextScrambleAt: startTime,
+        scrambleCycles: 0,
+        compact: isCode,
       };
+    });
+  }
+
+  function syncCodeTickerTriggers() {
+    if (activeLineMode !== "code") return;
+    tickerStates.forEach((state, index) => {
+      updateCodeTickerSpan(state, index);
     });
   }
 
   function updateTickerLabels(now) {
     if (!skuTickerLabels) return;
-    const isTicker = activeLineMode === "ticker";
+    const isTicker = activeLineMode === "ticker" || activeLineMode === "code";
     skuTickerLabels.toggleAttribute("hidden", !isTicker);
     if (!isTicker) return;
     if (tickerStates.length !== activeLaneDefs.length) {
       createTickerLabels();
     }
 
-    const labelX = Math.max(110, heroWidth - 220);
+    const isCode = activeLineMode === "code";
+    const labelX = (isCode ? Math.max(120, heroWidth - 168) : Math.max(110, heroWidth - 220)) + SKU_TICKER_X_SHIFT;
     tickerStates.forEach((state, index) => {
-      if (now > state.nextChange) {
+      if (!isCode && now > state.nextChange) {
         state.target = getRandomTickerCode();
         state.startTime = now;
         state.endTime = now + 900 + Math.random() * 420;
@@ -377,21 +534,81 @@ if (skuCanvas && skuTooltip) {
 
       const lane = activeLaneDefs[index];
       const point = getLanePointNearX(lane, labelX - 16);
-      state.label.textContent = buildTickerDisplay(state, now);
+      if (isCode) {
+        renderCompactTickerLabel(state, now);
+      } else {
+        state.label.textContent = buildTickerDisplay(state, now);
+      }
       state.label.style.left = `${labelX}px`;
       state.label.style.top = `${point.y}px`;
+      state.label.style.color = lane.color;
+      if (isCode) {
+        state.label.style.opacity = "1";
+        state.label.style.filter = "none";
+      } else {
+        state.label.style.opacity = "1";
+        state.label.style.filter = "none";
+      }
+    });
+  }
+
+  function updateCodeTickerOnDotHits(now) {
+    if (activeLineMode !== "code" || tickerStates.length !== activeLaneDefs.length) return;
+    tickerStates.forEach((state, laneIndex) => {
+      if (!state.activeTriggerId) return;
+      const activeDot = dots.find((dot) => dot.id === state.activeTriggerId);
+      if (!activeDot || activeDot.progress < 0 || activeDot.progress > 1) {
+        state.revealProgress = 1;
+        state.activeTriggerId = null;
+      } else {
+        const span = Math.max(0.001, state.settleProgress - state.triggerProgress);
+        const travel = Math.min(1, Math.max(0, (activeDot.progress - state.triggerProgress) / span));
+        state.revealProgress = Math.pow(travel, 1.08);
+        if (travel >= 1) {
+          state.revealProgress = 1;
+          state.activeTriggerId = null;
+        }
+      }
+
+      if (!state.activeTriggerId && state.pendingTriggers?.length) {
+        const nextDotId = state.pendingTriggers.shift();
+        const nextDot = dots.find((dot) => dot.id === nextDotId);
+        if (nextDot && nextDot.progress >= 0 && nextDot.progress <= 1) {
+          activateCodeTickerState(state, nextDot.id, now, laneIndex);
+          const span = Math.max(0.001, state.settleProgress - state.triggerProgress);
+          const travel = Math.min(1, Math.max(0, (nextDot.progress - state.triggerProgress) / span));
+          state.revealProgress = Math.pow(travel, 1.08);
+        }
+      }
+    });
+
+    dots.forEach((dot) => {
+      if (dot.progress < 0 || dot.progress > 1) return;
+      const state = tickerStates[dot.laneIndex];
+      if (!state) return;
+      if (dot.previousProgress < state.triggerProgress && dot.progress >= state.triggerProgress) {
+        if (state.activeTriggerId) {
+          state.pendingTriggers ??= [];
+          if (!state.pendingTriggers.includes(dot.id)) {
+            state.pendingTriggers.push(dot.id);
+          }
+          return;
+        }
+        activateCodeTickerState(state, dot.id, now, dot.laneIndex);
+      }
     });
   }
 
   function renderHeroStill() {
     skuCtx.clearRect(0, 0, heroWidth, heroHeight);
+    skuDotsCtx.clearRect(0, 0, heroWidth, heroHeight);
     dots.forEach((dot) => {
       const lane = activeLaneDefs[dot.laneIndex];
       const point = getLanePoint(lane, dot.progress);
       dot.x = point.x;
       dot.y = point.y;
     });
-    activeLaneDefs.forEach(drawLane);
+    activeLaneDefs.forEach((lane) => drawLane(lane, performance.now()));
     drawDots();
   }
 
@@ -400,12 +617,23 @@ if (skuCanvas && skuTooltip) {
       if (dot.progress < 0 || dot.progress > 1) return;
       const isHovered = hoveredDot?.id === dot.id;
       const sameLaneHeld = hoveredDot && dot.laneIndex === hoveredDot.laneIndex && dot.progress < hoveredDot.progress;
-      skuCtx.beginPath();
-      skuCtx.arc(dot.x, dot.y, isHovered ? dot.radius + 1.1 : dot.radius, 0, Math.PI * 2);
-      skuCtx.fillStyle = isHovered || sameLaneHeld ? "#050505" : "#070706";
-      skuCtx.globalAlpha = isHovered ? 1 : sameLaneHeld ? 0.92 : 0.98;
-      skuCtx.fill();
-      skuCtx.globalAlpha = 1;
+      const lane = activeLaneDefs[dot.laneIndex];
+      skuDotsCtx.beginPath();
+      skuDotsCtx.arc(dot.x, dot.y, isHovered ? dot.radius + 1.1 : dot.radius, 0, Math.PI * 2);
+      if (activeLineMode === "code") {
+        skuDotsCtx.fillStyle = "#ffffff";
+        skuDotsCtx.globalAlpha = 1;
+        skuDotsCtx.fill();
+        skuDotsCtx.lineWidth = isHovered ? 1.8 : 1.4;
+        skuDotsCtx.strokeStyle = lane.color;
+        skuDotsCtx.globalAlpha = sameLaneHeld ? 0.88 : 1;
+        skuDotsCtx.stroke();
+      } else {
+        skuDotsCtx.fillStyle = isHovered || sameLaneHeld ? "#050505" : "#070706";
+        skuDotsCtx.globalAlpha = isHovered ? 1 : sameLaneHeld ? 0.92 : 0.98;
+        skuDotsCtx.fill();
+      }
+      skuDotsCtx.globalAlpha = 1;
     });
   }
 
@@ -414,22 +642,41 @@ if (skuCanvas && skuTooltip) {
     lastTime = now;
 
     skuCtx.clearRect(0, 0, heroWidth, heroHeight);
-    activeLaneDefs.forEach(drawLane);
+    skuDotsCtx.clearRect(0, 0, heroWidth, heroHeight);
+    activeLaneDefs.forEach((lane) => drawLane(lane, now));
     hoveredDot = findHoveredDot() ?? hoveredDot;
     if (!pointer.active || (hoveredDot && Math.hypot(pointer.x - hoveredDot.x, pointer.y - hoveredDot.y) > 22)) {
       hoveredDot = findHoveredDot();
     }
     updateDots(delta);
+    updateCodeTickerOnDotHits(now);
     drawDots();
     syncTooltip();
     updateTickerLabels(now);
     window.requestAnimationFrame(drawFrame);
   }
 
+  function applyLineModeStyling() {
+    const isCode = activeLineMode === "code";
+    activeLaneDefs.forEach((lane) => {
+      lane.opacity = isCode ? 0.6 + Math.random() * 0.4 : 0.88;
+      lane.opacityMin = isCode ? 0.2 + Math.random() * 0.1 : SKU_LANE_SHIMMER_MIN;
+      lane.opacityMax = isCode ? 0.82 + Math.random() * 0.18 : SKU_LANE_SHIMMER_MAX;
+    });
+    dots.forEach((dot) => {
+      dot.speed =
+        (isCode ? SKU_CODE_BASE_SPEED : SKU_BASE_SPEED) +
+        Math.random() * (isCode ? SKU_CODE_SPEED_VARIANCE : SKU_SPEED_VARIANCE);
+      dot.radius = isCode ? 3.05 : 3.4;
+      dot.previousProgress = dot.progress;
+    });
+    syncCodeTickerTriggers();
+  }
+
   function setLineMode(mode) {
-    if (mode !== "curve" && mode !== "straight" && mode !== "ticker") return;
+    if (mode !== "curve" && mode !== "straight" && mode !== "ticker" && mode !== "code") return;
     activeLineMode = mode;
-    activeLaneDefs = activeLineMode === "curve" ? curveLaneDefs : straightLaneDefs;
+    activeLaneDefs = activeLineMode === "straight" ? straightLaneDefs : curveLaneDefs;
     hoveredDot = null;
     skuTooltip.hidden = true;
     skuLineToggleButtons.forEach((button) => {
@@ -438,6 +685,7 @@ if (skuCanvas && skuTooltip) {
       button.setAttribute("aria-pressed", String(isActive));
     });
     createTickerLabels();
+    applyLineModeStyling();
     updateTickerLabels(performance.now());
     updateDots(0);
     renderHeroStill();
@@ -465,6 +713,7 @@ if (skuCanvas && skuTooltip) {
 
   makeDots();
   resizeHeroCanvas();
+  syncCodeTickerTriggers();
   setLineMode(activeLineMode);
   window.requestAnimationFrame(drawFrame);
 }

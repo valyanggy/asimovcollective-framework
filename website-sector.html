@@ -9,14 +9,58 @@
   </head>
   <body>
     <main>
+      <div class="website-layout-toggle" aria-label="Website section layout">
+        <button class="website-layout-toggle__button is-active" type="button" data-website-layout="grid">
+          Grid
+        </button>
+        <button class="website-layout-toggle__button" type="button" data-website-layout="cards">
+          Cards
+        </button>
+        <button class="website-layout-toggle__button" type="button" data-website-layout="cards2">
+          Cards 2
+        </button>
+      </div>
+
       <section id="top" class="website-spacer" aria-label="Website sector lead in">
-        <div class="website-spacer__panel">[PREVIOUS SECTION]</div>
+        <div class="website-filler">[PREVIOUS SECTION]</div>
+      </section>
+
+      <section class="previous-story" aria-label="Automation for American-Made parallax section">
+        <div class="previous-story__stage">
+          <img
+            class="previous-story__background"
+            src="./previous-background.png"
+            alt="Automation for American-Made background"
+          />
+          <img
+            class="previous-story__layer previous-story__photo"
+            src="./previous-photo.png"
+            alt="Cropped clothing photograph"
+            data-previous-layer="photo"
+          />
+          <img
+            class="previous-story__layer previous-story__blue"
+            src="./previous-blue.png"
+            alt="Framework blue label"
+            data-previous-layer="blue"
+          />
+          <img
+            class="previous-story__layer previous-story__green"
+            src="./previous-green.png"
+            alt="Production notes green card"
+            data-previous-layer="green"
+          />
+        </div>
       </section>
 
       <section id="website-sector" class="website-scroll" aria-label="Framework website sector scroll prototype">
         <svg class="website-scroll__yarn" aria-hidden="true">
           <path class="website-scroll__yarn-shadow" />
           <path class="website-scroll__yarn-thread" />
+        </svg>
+        <svg class="website-card-yarn" aria-hidden="true">
+          <path class="website-card-yarn__trace" />
+          <path class="website-card-yarn__thread" />
         </svg>
         <div class="website-scroll__feeder" aria-hidden="true">
           <svg width="123" height="100" viewBox="0 0 123 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -61,6 +105,54 @@
             <a class="scroll-beat__tag scroll-beat__tag--peach" href="#vision" data-yarn-target>Understand Scale</a>
           </div>
         </article>
+
+        <div class="website-card-stack" aria-label="Card layout option">
+          <article class="website-card-panel website-card-panel--right" data-card-panel>
+            <div class="website-card-panel__visual">
+              <img src="./website-card-image-speed.png" alt="Software-driven production scheduling textile visual" />
+            </div>
+            <div class="website-card-panel__copy">
+              <h2>Software-driven<br />Production Scheduling</h2>
+              <img class="website-card-panel__cone" src="./website-card-cone.png" alt="" aria-hidden="true" />
+              <p>
+                COMPOSITION: WOOL / NYLON BLEND<br />
+                YARN TYPE: SPUN / FILAMENT HYBRID<br />
+                YARN COUNT: 12-24S (DEPENDING ON WEIGHT)<br />
+                GAUGE: 7-12 GG
+              </p>
+            </div>
+          </article>
+          <article class="website-card-panel website-card-panel--left" data-card-panel>
+            <div class="website-card-panel__visual">
+              <img src="./website-card-image-materials.png" alt="Integrated material handling yarn grid visual" />
+            </div>
+            <div class="website-card-panel__copy">
+              <h2>Integrated Material<br />Handling</h2>
+              <img class="website-card-panel__cone" src="./website-card-cone.png" alt="" aria-hidden="true" />
+              <p>
+                COMPOSITION: WOOL / NYLON BLEND<br />
+                YARN TYPE: SPUN / FILAMENT HYBRID<br />
+                YARN COUNT: 12-24S (DEPENDING ON WEIGHT)<br />
+                GAUGE: 7-12 GG
+              </p>
+            </div>
+          </article>
+          <article class="website-card-panel website-card-panel--right" data-card-panel>
+            <div class="website-card-panel__visual">
+              <img src="./website-card-image-automation.png" alt="Factory scale automation machine visual" />
+            </div>
+            <div class="website-card-panel__copy">
+              <h2>Factory Scale<br />Automation</h2>
+              <img class="website-card-panel__cone" src="./website-card-cone.png" alt="" aria-hidden="true" />
+              <p>
+                COMPOSITION: WOOL / NYLON BLEND<br />
+                YARN TYPE: SPUN / FILAMENT HYBRID<br />
+                YARN COUNT: 12-24S (DEPENDING ON WEIGHT)<br />
+                GAUGE: 7-12 GG
+              </p>
+            </div>
+          </article>
+        </div>
 
         <a id="vision" class="website-scroll__vision" href="#top" data-yarn-target>Our Vision</a>
       </section>
